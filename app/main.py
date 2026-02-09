@@ -24,7 +24,7 @@ def main():
                     sys.stdout.write(type_query + ' is a shell builtin' + '\n')  
                 else:
                     sys.stdout.write(type_query)
-                    sys.stdout.write(": command not found\n")              
+                    sys.stdout.write(": not found\n")              
             elif(command == 'exit'):
                 break
             elif (command.split()[0] == 'echo'):
