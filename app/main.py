@@ -5,14 +5,17 @@ def main():
     # TODO: Uncomment the code below to pass the first stage
     while(True):
         sys.stdout.write("$ ")
-        command = input()         
+        input = input()    
+        supported_commands = ['exit', 'echo']     
         pass
-        if(command == 'exit'):
-            break
-        elif (command.split()[0] == 'echo'):
-            # output = " ".join(str(command.split()[1:]))
-            output = " ".join(str(word) for word in command.split()[1:])
-            sys.stdout.write( output + '\n')        
+        command = input.split()[0]
+        if command in supported_commands:
+            if(command == 'exit'):
+                break
+            elif (command.split()[0] == 'echo'):
+                # output = " ".join(str(command.split()[1:]))
+                output = " ".join(str(word) for word in command.split()[1:])
+                sys.stdout.write( output + '\n')        
         else:
             sys.stdout.write(command)
             sys.stdout.write(": command not found\n")
