@@ -5,16 +5,31 @@ def main():
     # TODO: Uncomment the code below to pass the first stage
     while(True):
         sys.stdout.write("$ ")
-        input = input()    
-        supported_commands = ['exit', 'echo']     
+        full_input = input()    
+        supported_commands = ['exit', 'echo', "type"]   
+        type_query = None  
         pass
-        command = input.split()[0]
+        full_input_list = full_input.split()
+        command = full_input_list[0]
+        
+        if len(full_input_list) > 1: 
+            type_query = full_input_list[1]
+            
+        # print(command)
+        # print(type_query)
+        
         if command in supported_commands:
-            if(command == 'exit'):
+            if (command == 'type' and type_query):
+                if type_query in supported_commands:
+                    sys.stdout.write(type_query + ' is a shell builtin' + '\n')  
+                else:
+                    sys.stdout.write(command)
+                    sys.stdout.write(": command not found\n")              
+            elif(command == 'exit'):
                 break
             elif (command.split()[0] == 'echo'):
                 # output = " ".join(str(command.split()[1:]))
-                output = " ".join(str(word) for word in command.split()[1:])
+                output = " ".join(str(word) for word in full_input.split()[1:])
                 sys.stdout.write( output + '\n')        
         else:
             sys.stdout.write(command)
