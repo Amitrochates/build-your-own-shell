@@ -11,6 +11,7 @@ def main():
         sys.stdout.write("$ ")
         full_input = input()    
         supported_commands = ['exit', 'echo', "type"]   
+        all_paths = os.environ.get('PATH').split(':')
         type_query = None  
         pass
         full_input_list = full_input.split()
@@ -24,7 +25,7 @@ def main():
         
         if command in supported_commands:
             if (command == 'type' and type_query):
-                match = next((p for p in os.environ.get('PATH').split(':') if os.path.join(p, type_query) and os.access(os.path.join(p, type_query), os.X_OK)), None)
+                match = next((path for path in all_paths if os.path.join(path, type_query) and os.access(os.path.join(path, type_query), os.X_OK)), None)
                 if type_query in supported_commands:
                     sys.stdout.write(type_query + ' is a shell builtin' + '\n')  
                 elif match:                     
