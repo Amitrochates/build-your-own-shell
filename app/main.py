@@ -1,8 +1,12 @@
 import sys
+import os
 
+from pathlib import Path
+from . import utils
 
 def main():
-    # TODO: Uncomment the code below to pass the first stage
+    # TODO: Uncomment the code below to pass the first stage    
+    executable_paths = utils.traverse_path(os.environ.get('PATH'))    
     while(True):
         sys.stdout.write("$ ")
         full_input = input()    
@@ -20,9 +24,12 @@ def main():
         
         if command in supported_commands:
             if (command == 'type' and type_query):
+                match = next((p for p in executable_paths if Path(p).name == type_query), None)
                 if type_query in supported_commands:
                     sys.stdout.write(type_query + ' is a shell builtin' + '\n')  
-                else:
+                elif match:                     
+                    sys.stdout.write(type_query + ' is ' + match + '\n') 
+                else:                    
                     sys.stdout.write(type_query)
                     sys.stdout.write(": not found\n")              
             elif(command == 'exit'):
