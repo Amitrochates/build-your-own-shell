@@ -4,7 +4,8 @@ from pathlib import Path
 def walktree(top, executable_paths, callback):
     '''recursively descend the directory tree rooted at top,
        calling the callback function for each regular file'''
-
+    if not os.path.isdir(top):
+        return
     for f in os.listdir(top):    
         pathname = os.path.join(top, f)    
         mode = os.lstat(pathname).st_mode        
