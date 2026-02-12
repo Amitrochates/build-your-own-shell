@@ -28,7 +28,7 @@ def main():
                 if type_query in supported_commands:
                     sys.stdout.write(type_query + ' is a shell builtin' + '\n')  
                 elif match:                     
-                    sys.stdout.write(type_query + ' is ' + match + '\n') 
+                    sys.stdout.write(type_query + ' is ' + match + '/' + type_query + '\n') 
                 else:                    
                     sys.stdout.write(type_query)
                     sys.stdout.write(": not found\n")              
