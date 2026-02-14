@@ -10,8 +10,7 @@ def main():
     while(True):
         sys.stdout.write("$ ")
         full_input = input()    
-        supported_commands = ['exit', 'echo', "type"]   
-        all_paths = os.environ.get('PATH').split(':')
+        supported_commands = ['exit', 'echo', "type"]           
         type_query = None  
         pass
         full_input_list = full_input.split()
@@ -24,15 +23,16 @@ def main():
         # print(type_query)
         
         if command in supported_commands:
-            if (command == 'type' and type_query):
-                match = next((path for path in all_paths if os.path.join(path, type_query) and os.access(os.path.join(path, type_query), os.X_OK)), None)
+            if (command == 'type' and type_query):                
                 if type_query in supported_commands:
                     sys.stdout.write(type_query + ' is a shell builtin' + '\n')  
-                elif match:                     
-                    sys.stdout.write(type_query + ' is ' + match + '/' + type_query + '\n') 
-                else:                    
-                    sys.stdout.write(type_query)
-                    sys.stdout.write(": not found\n")              
+                else:
+                    match = utils.check_executable(type_query)
+                    if match:                     
+                        sys.stdout.write(type_query + ' is ' + match + '/' + type_query + '\n') 
+                    else:                    
+                        sys.stdout.write(type_query)
+                        sys.stdout.write(": not found\n")              
             elif(command == 'exit'):
                 break
             elif (command.split()[0] == 'echo'):
