@@ -7,3 +7,12 @@ def check_executable(program):
             return full_path
     return None
    
+def do_cd(path): 
+    if path.startswith('~'):
+        path = os.path.expanduser(path)
+    elif path.startswith('.'):
+        path = os.path.abspath(path)  
+    try:
+        os.chdir(path)
+    except FileNotFoundError:
+        print("cd: " + path + ": No such file or directory")

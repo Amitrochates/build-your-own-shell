@@ -10,7 +10,7 @@ def main():
     while(True):
         sys.stdout.write("$ ")
         full_input = input()    
-        supported_commands = ['exit', 'echo', "type", "pwd"]           
+        supported_commands = ['exit', 'echo', "type", "pwd", "cd"]           
         type_query = None  
         pass
         full_input_list = full_input.split()
@@ -42,6 +42,11 @@ def main():
                 sys.stdout.write( output + '\n')  
             elif (command == 'pwd'):
                 sys.stdout.write(os.getcwd() + '\n')
+            elif (command == 'cd'):
+                if len(full_input_list) > 1:
+                    utils.do_cd(full_input_list[1])
+                # else:
+                #     utils.do_cd(str(Path.home()))
         elif executable_command:
             command_result = subprocess.run(full_input_list)
             # sys.stdout.write(command_result.stdout)
