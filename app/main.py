@@ -1,6 +1,6 @@
 import sys
 import os
-
+import subprocess
 from pathlib import Path
 from . import utils
 
@@ -14,6 +14,7 @@ def main():
         type_query = None  
         pass
         full_input_list = full_input.split()
+        # print(full_input_list)
         command = full_input_list[0]
         
         if len(full_input_list) > 1: 
@@ -21,7 +22,7 @@ def main():
             
         # print(command)
         # print(type_query)
-        
+        executable_command = utils.check_executable(command) 
         if command in supported_commands:
             if (command == 'type' and type_query):                
                 if type_query in supported_commands:
@@ -29,7 +30,7 @@ def main():
                 else:
                     match = utils.check_executable(type_query)
                     if match:                     
-                        sys.stdout.write(type_query + ' is ' + match + '/' + type_query + '\n') 
+                        sys.stdout.write(type_query + ' is ' + match + '\n') 
                     else:                    
                         sys.stdout.write(type_query)
                         sys.stdout.write(": not found\n")              
@@ -39,6 +40,9 @@ def main():
                 # output = " ".join(str(command.split()[1:]))
                 output = " ".join(str(word) for word in full_input.split()[1:])
                 sys.stdout.write( output + '\n')        
+        elif executable_command:
+            command_result = subprocess.run(full_input_list)
+            # sys.stdout.write(command_result.stdout)
         else:
             sys.stdout.write(command)
             sys.stdout.write(": command not found\n")
