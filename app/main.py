@@ -10,7 +10,7 @@ def main():
     while(True):
         sys.stdout.write("$ ")
         full_input = input()    
-        supported_commands = ['exit', 'echo', "type"]           
+        supported_commands = ['exit', 'echo', "type", "pwd"]           
         type_query = None  
         pass
         full_input_list = full_input.split()
@@ -39,7 +39,9 @@ def main():
             elif (command.split()[0] == 'echo'):
                 # output = " ".join(str(command.split()[1:]))
                 output = " ".join(str(word) for word in full_input.split()[1:])
-                sys.stdout.write( output + '\n')        
+                sys.stdout.write( output + '\n')  
+            elif (command == 'pwd'):
+                sys.stdout.write(os.getcwd() + '\n')
         elif executable_command:
             command_result = subprocess.run(full_input_list)
             # sys.stdout.write(command_result.stdout)
