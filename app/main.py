@@ -9,8 +9,11 @@ def main():
     # executable_paths = utils.traverse_path(os.environ.get('PATH'))    
     while(True):
         sys.stdout.write("$ ")
-        full_input = input()    
-        supported_commands = ['exit', 'echo', "type", "pwd", "cd"]           
+        full_input = input()   
+        path_history_file = os.path.join(os.getcwd(), '.my_shell_history')
+        utils.write_to_history(path_history_file, full_input)
+                
+        supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]           
         type_query = None  
         pass
         full_input_list = full_input.split()
@@ -41,10 +44,22 @@ def main():
                 output = " ".join(str(word) for word in full_input.split()[1:])
                 sys.stdout.write( output + '\n')  
             elif (command == 'pwd'):
-                sys.stdout.write(os.getcwd() + '\n')
+                sys.stdout.write(os.getcwd() + '\n') 
             elif (command == 'cd'):
                 if len(full_input_list) > 1:
                     utils.do_cd(full_input_list[1])
+            elif (command == 'history'):
+                if len(full_input_list) > 1 and full_input_list[1] == '-r':
+                    input_file_path = full_input_list[2] 
+                    if os.path.isfile(input_file_path):
+                        with open(input_file_path, 'r') as f:
+                            for line in f:
+                                utils.write_to_history(path_history_file, line.strip())
+                            
+                else:
+                    with open(path_history_file, 'r') as f:
+                        history = f.read()
+                        sys.stdout.write(history + '\n')
                 # else:
                 #     utils.do_cd(str(Path.home()))
         elif executable_command:
