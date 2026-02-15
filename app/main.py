@@ -60,7 +60,8 @@ def main():
                     with open(path_history_file, 'r') as f:
                         history = f.read()
                         #sys.stdout.write("START")
-                        sys.stdout.write(history)
+                        for i, line in enumerate(f, 1):
+                            sys.stdout.write(f"{i} {line}")
                         #sys.stdout.write("STOP")
                 # else:
                 #     utils.do_cd(str(Path.home()))
