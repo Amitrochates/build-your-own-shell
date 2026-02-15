@@ -56,6 +56,8 @@ def main():
                             for line in f:
                                 utils.write_to_history(path_history_file, line.strip())
                             
+                elif len(full_input_list) > 1 and full_input_list[1] == '-w':
+                    break
                 else:
                     with open(path_history_file, 'r') as f:
                         #sys.stdout.write("START")
