@@ -59,7 +59,9 @@ def main():
                 else:
                     with open(path_history_file, 'r') as f:
                         history = f.read()
-                        sys.stdout.write(history + '\n')
+                        #sys.stdout.write("START")
+                        sys.stdout.write(history)
+                        #sys.stdout.write("STOP")
                 # else:
                 #     utils.do_cd(str(Path.home()))
         elif executable_command:

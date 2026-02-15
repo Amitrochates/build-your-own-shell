@@ -18,7 +18,6 @@ def do_cd(path):
         print("cd: " + path + ": No such file or directory")
 
 def write_to_history(path_to_history, command):
-    # print("Writing to", path_to_history)
+   # print("Writing to", path_to_history)
     with open(path_to_history, 'a') as f:
-        f.write('\n')
-        f.write(command)
+        f.write(command + '\n')
