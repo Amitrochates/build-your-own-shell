@@ -58,7 +58,6 @@ def main():
                             
                 else:
                     with open(path_history_file, 'r') as f:
-                        history = f.read()
                         #sys.stdout.write("START")
                         for i, line in enumerate(f, 1):
                             sys.stdout.write(f"{i} {line}")
