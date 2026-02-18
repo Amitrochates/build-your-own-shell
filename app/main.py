@@ -1,3 +1,4 @@
+from collections import deque
 import sys
 import os
 import subprocess
@@ -65,11 +66,12 @@ def main():
                     #sys.stdout.write("START")
                     if len(full_input_list) > 1 and full_input_list[1].isdigit():
                         limit = int(full_input_list[1])
-                        for i, line in enumerate(islice(f, limit), 1):
-                            sys.stdout.write(f"{i} {line}")
-                    else:                        
-                        for i, line in enumerate(f, 1):
-                            sys.stdout.write(f"{i} {line}")
+                        lines = deque(enumerate(f, 1), maxlen=limit)
+                    else:
+                        lines = (enumerate(f, 1))
+                        
+                    for i, line in lines:
+                        sys.stdout.write(f"{i} {line}")                    
                         #sys.stdout.write("STOP")
                 # else:
                 #     utils.do_cd(str(Path.home()))
