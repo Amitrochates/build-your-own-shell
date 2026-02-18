@@ -3,6 +3,8 @@ import os
 import subprocess
 from pathlib import Path
 from . import utils
+from itertools import islice
+
 
 def main():
     # TODO: Uncomment the code below to pass the first stage    
@@ -12,7 +14,7 @@ def main():
         full_input = input()   
         path_history_file = os.path.join(os.getcwd(), '.my_shell_history')
         utils.write_to_history(path_history_file, full_input)
-                    
+
         supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]           
         type_query = None  
         pass
@@ -49,18 +51,23 @@ def main():
                 if len(full_input_list) > 1:
                     utils.do_cd(full_input_list[1])
             elif (command == 'history'):
-                if len(full_input_list) > 1 and full_input_list[1] == '-r':
-                    input_file_path = full_input_list[2] 
-                    if os.path.isfile(input_file_path):
-                        with open(input_file_path, 'r') as f:
-                            for line in f:
-                                utils.write_to_history(path_history_file, line.strip())
+                # if len(full_input_list) > 1 and full_input_list[1] == '-r':
+                #     input_file_path = full_input_list[2] 
+                #     if os.path.isfile(input_file_path):
+                #         with open(input_file_path, 'r') as f:
+                #             for line in f:
+                #                 utils.write_to_history(path_history_file, line.strip())
                             
-                elif len(full_input_list) > 1 and full_input_list[1] == '-w':
-                    pass
-                else:
-                    with open(path_history_file, 'r') as f:
-                        #sys.stdout.write("START")
+                # elif len(full_input_list) > 1 and full_input_list[1] == '-w':
+                #     pass
+                # else:
+                with open(path_history_file, 'r') as f:
+                    #sys.stdout.write("START")
+                    if len(full_input_list) > 1 and full_input_list[1].isdigit():
+                        limit = int(full_input_list[1])
+                        for i, line in enumerate(islice(f, limit), 1):
+                            sys.stdout.write(f"{i} {line}")
+                    else:                        
                         for i, line in enumerate(f, 1):
                             sys.stdout.write(f"{i} {line}")
                         #sys.stdout.write("STOP")
