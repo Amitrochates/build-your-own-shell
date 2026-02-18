@@ -12,7 +12,7 @@ def main():
         full_input = input()   
         path_history_file = os.path.join(os.getcwd(), '.my_shell_history')
         utils.write_to_history(path_history_file, full_input)
-                
+                    
         supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]           
         type_query = None  
         pass
