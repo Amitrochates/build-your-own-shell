@@ -73,7 +73,7 @@ def main():
                 # elif len(full_input_list) > 1 and full_input_list[1] == '-w':
                 #     pass
                 # else:
-                elif input_query == '-w':
+                elif input_query == '-w' or input_query == '-a':
                     input_file_path = full_input_list[2]
                     utils.write_to_history(input_file_path, history)
                 else:
