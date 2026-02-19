@@ -61,24 +61,29 @@ def main():
                 if len(full_input_list) > 1:
                     utils.do_cd(full_input_list[1])
             elif (command == 'history'):
-                # if len(full_input_list) > 1 and full_input_list[1] == '-r':
-                #     input_file_path = full_input_list[2] 
-                #     if os.path.isfile(input_file_path):
-                #         with open(input_file_path, 'r') as f:
-                #             for line in f:
-                #                 utils.write_to_history(path_history_file, line.strip())
+                if input_query == '-r':
+                    input_file_path = full_input_list[2] 
+                    if os.path.isfile(input_file_path):
+                        with open(input_file_path, 'r') as f:
+                            for line in f:
+                                stripped = line.strip()
+                                if stripped:   # Only true if not empty after stripping
+                                    history.append(stripped)
                             
                 # elif len(full_input_list) > 1 and full_input_list[1] == '-w':
                 #     pass
                 # else:
-                if input_query and input_query.isdigit():                                                        
-                    limit = int(input_query)
-                    subset = history[-limit:]
+                elif input_query == '-w':
+                    utils.write_to_history(path_history_file, history)
                 else:
-                    subset = history                    
-                start_index = len(history) - len(subset) + 1
-                for i, command in enumerate(subset, start_index):   
-                    sys.stdout.write(f"{i} {command}\n")
+                    if input_query and input_query.isdigit():                                                        
+                        limit = int(input_query)
+                        subset = history[-limit:]
+                    else:
+                        subset = history                    
+                    start_index = len(history) - len(subset) + 1
+                    for i, command in enumerate(subset, start_index):   
+                        sys.stdout.write(f"{i} {command}\n")
                      
               
                 # with open(path_history_file, 'r') as f:

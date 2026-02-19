@@ -17,7 +17,8 @@ def do_cd(path):
     except FileNotFoundError:
         print("cd: " + path + ": No such file or directory")
 
-# def write_to_history(history, command):
-   # print("Writing to", path_to_history)
-    # with open(path_to_history, 'a') as f:
-    #     f.write(command + '\n')
+def write_to_history(path_to_history, history):
+    print("Writing to", path_to_history)
+    for command in history:
+        with open(path_to_history, 'a') as f:
+            f.write(command + '\n')
