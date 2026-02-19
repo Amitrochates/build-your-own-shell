@@ -10,35 +10,40 @@ from itertools import islice
 def main():
     # TODO: Uncomment the code below to pass the first stage    
     # executable_paths = utils.traverse_path(os.environ.get('PATH'))    
+    history = [] 
     while(True):
         sys.stdout.write("$ ")
-        full_input = input()   
+        full_input = input() 
+        
+        history.append(full_input)         
+        
         path_history_file = os.path.join(os.getcwd(), '.my_shell_history')
-        utils.write_to_history(path_history_file, full_input)
+        
+        # utils.write_to_history(history, full_input)
 
         supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]           
-        type_query = None  
+        input_query = None  
         pass
         full_input_list = full_input.split()
         # print(full_input_list)
         command = full_input_list[0]
         
         if len(full_input_list) > 1: 
-            type_query = full_input_list[1]
+            input_query = full_input_list[1]
             
         # print(command)
-        # print(type_query)
+        # print(input_query)
         executable_command = utils.check_executable(command) 
         if command in supported_commands:
-            if (command == 'type' and type_query):                
-                if type_query in supported_commands:
-                    sys.stdout.write(type_query + ' is a shell builtin' + '\n')  
+            if (command == 'type' and input_query):                
+                if input_query in supported_commands:
+                    sys.stdout.write(input_query + ' is a shell builtin' + '\n')  
                 else:
-                    match = utils.check_executable(type_query)
+                    match = utils.check_executable(input_query)
                     if match:                     
-                        sys.stdout.write(type_query + ' is ' + match + '\n') 
+                        sys.stdout.write(input_query + ' is ' + match + '\n') 
                     else:                    
-                        sys.stdout.write(type_query)
+                        sys.stdout.write(input_query)
                         sys.stdout.write(": not found\n")              
             elif(command == 'exit'):
                 break
@@ -62,17 +67,27 @@ def main():
                 # elif len(full_input_list) > 1 and full_input_list[1] == '-w':
                 #     pass
                 # else:
-                with open(path_history_file, 'r') as f:
-                    #sys.stdout.write("START")
-                    if len(full_input_list) > 1 and full_input_list[1].isdigit():
-                        limit = int(full_input_list[1])
-                        lines = deque(enumerate(f, 1), maxlen=limit)
-                    else:
-                        lines = (enumerate(f, 1))
+                if input_query and input_query.isdigit():                                                        
+                    limit = int(input_query)
+                    subset = history[-limit:]
+                else:
+                    subset = history                    
+                start_index = len(history) - len(subset) + 1
+                for i, command in enumerate(subset, start_index):   
+                    sys.stdout.write(f"{i} {command}\n")
+                     
+              
+                # with open(path_history_file, 'r') as f:
+                #     #sys.stdout.write("START")
+                #     if len(full_input_list) > 1 and full_input_list[1].isdigit():
+                #         limit = int(full_input_list[1])
+                #         lines = deque(enumerate(f, 1), maxlen=limit)
+                #     else:
+                #         lines = (enumerate(f, 1))
                         
-                    for i, line in lines:
-                        sys.stdout.write(f"{i} {line}")                    
-                        #sys.stdout.write("STOP")
+                #     for i, line in lines:
+                #         sys.stdout.write(f"{i} {line}")                    
+                #         #sys.stdout.write("STOP")
                 # else:
                 #     utils.do_cd(str(Path.home()))
         elif executable_command:
