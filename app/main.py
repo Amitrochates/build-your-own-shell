@@ -5,16 +5,20 @@ import subprocess
 from pathlib import Path
 from . import utils
 from itertools import islice
-
+import readline
 
 def main():
+    print(readline)
     # TODO: Uncomment the code below to pass the first stage    
     # executable_paths = utils.traverse_path(os.environ.get('PATH'))    
     history = [] 
     while(True):
         sys.stdout.write("$ ")
-        full_input = input() 
+        full_input = input()
         
+         
+        # if input == "^[[A":
+        #     sys.stdout.write(history[-1] + '\n')
         history.append(full_input)         
         
         path_history_file = os.path.join(os.getcwd(), '.my_shell_history')
