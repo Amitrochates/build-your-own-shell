@@ -21,7 +21,7 @@ def main():
         #     sys.stdout.write(history[-1] + '\n')
         history.append(full_input)         
         
-        path_history_file = os.path.join(os.getcwd(), '.my_shell_history')
+        path_history_file = os.environ.get('HISTFILE')
         
         # utils.write_to_history(history, full_input)
 
