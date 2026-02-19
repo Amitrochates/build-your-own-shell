@@ -19,6 +19,9 @@ def do_cd(path):
 
 def write_to_history(path_to_history, history):
     # print("Writing to", path_to_history)
+    if not os.path.isfile(path_to_history):
+        with open(path_to_history, 'w') as f:
+            pass  # Create the file if it doesn't exist
     for command in history:
         with open(path_to_history, 'a') as f:
             f.write(command + '\n')

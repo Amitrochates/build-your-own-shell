@@ -74,7 +74,8 @@ def main():
                 #     pass
                 # else:
                 elif input_query == '-w':
-                    utils.write_to_history(path_history_file, history)
+                    input_file_path = full_input_list[2]
+                    utils.write_to_history(input_file_path, history)
                 else:
                     if input_query and input_query.isdigit():                                                        
                         limit = int(input_query)
