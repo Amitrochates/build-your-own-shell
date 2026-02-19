@@ -8,7 +8,7 @@ from itertools import islice
 import readline
 
 def main():
-    print(readline)
+    # print(readline)
     # TODO: Uncomment the code below to pass the first stage    
     # executable_paths = utils.traverse_path(os.environ.get('PATH'))    
     history = [] 
