@@ -13,8 +13,8 @@ def main():
     # executable_paths = utils.traverse_path(os.environ.get('PATH'))    
     history = [] 
     while(True):
-        sys.stdout.write("$ ")
-        full_input = input()
+        # sys.stdout.write("$ ")
+        full_input = input("$ ")
         
          
         # if input == "^[[A":
