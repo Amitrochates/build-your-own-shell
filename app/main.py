@@ -53,7 +53,7 @@ def main():
                         sys.stdout.write(input_query)
                         sys.stdout.write(": not found\n")              
             elif(command == 'exit'):
-                utils.save_to_history(history)
+                utils.save_to_history(fresh_history)
                 break
             elif (command.split()[0] == 'echo'):
                 # output = " ".join(str(command.split()[1:]))
