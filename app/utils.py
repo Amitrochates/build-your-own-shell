@@ -25,3 +25,13 @@ def write_to_history(path_to_history, history):
     for command in history:
         with open(path_to_history, 'a') as f:
             f.write(command + '\n')
+
+def load_from_history(history):
+    path_history_file = os.environ.get('HISTFILE')
+    if os.path.isfile(path_history_file):
+        with open(path_history_file, 'r') as f:
+            for line in f:
+                stripped = line.strip()
+                if stripped:   # Only true if not empty after stripping
+                    history.append(stripped)
+                    

@@ -17,13 +17,13 @@ def main():
         # sys.stdout.write("$ ")
         full_input = input("$ ")
         
-         
+        utils.load_from_history(history)
         # if input == "^[[A":
         #     sys.stdout.write(history[-1] + '\n')
         history.append(full_input)   
         fresh_history.append(full_input)      
         
-        path_history_file = os.environ.get('HISTFILE')
+        
         
         # utils.write_to_history(history, full_input)
 
