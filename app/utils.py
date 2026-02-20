@@ -1,4 +1,10 @@
 import os
+
+path_history_file = os.environ.get(
+    "HISTFILE",
+    os.path.expanduser("~/.bash_history")
+    )
+
 def check_executable(program):
     all_paths = os.environ.get('PATH').split(':')
     for path in all_paths: 
@@ -26,11 +32,7 @@ def write_to_history(path_to_history, history):
         with open(path_to_history, 'a') as f:
             f.write(command + '\n')
 
-def load_from_history(history):
-    path_history_file = os.environ.get(
-    "HISTFILE",
-    os.path.expanduser("~/.bash_history")
-    )
+def load_from_history(history):    
     # print("Loading from", path_history_file)
     if os.path.isfile(path_history_file):
         with open(path_history_file, 'r') as f:
@@ -38,3 +40,6 @@ def load_from_history(history):
                 stripped = line.strip()
                 if stripped:   # Only true if not empty after stripping
                     history.append(stripped)
+
+def save_to_history(history):
+    write_to_history(path_history_file, history)
