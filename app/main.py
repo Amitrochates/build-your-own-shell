@@ -8,31 +8,21 @@ from itertools import islice
 import readline
 
 def main():
-    # print(readline)
-    # TODO: Uncomment the code below to pass the first stage    
-    # executable_paths = utils.traverse_path(os.environ.get('PATH'))    
+    
+    # TODO: Uncomment the code below to pass the first stage        
     history = [] 
     fresh_history = []
     utils.load_from_history(history)
-    while(True):
-        # sys.stdout.write("$ ")
-        full_input = input("$ ")
-        
-        
-        # if input == "^[[A":
-        #     sys.stdout.write(history[-1] + '\n')
+    while(True):        
+        full_input = input("$ ")        
         history.append(full_input)   
         fresh_history.append(full_input)      
         
         
-        
-        # utils.write_to_history(history, full_input)
-
         supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]           
         input_query = None  
         pass
-        full_input_list = full_input.split()
-        # print(full_input_list)
+        full_input_list = full_input.split()        
         command = full_input_list[0]
         
         if len(full_input_list) > 1: 
@@ -71,19 +61,17 @@ def main():
                         with open(input_file_path, 'r') as f:
                             for line in f:
                                 stripped = line.strip()
-                                if stripped:   # Only true if not empty after stripping
+                                if stripped:   
                                     history.append(stripped)
                             
-                # elif len(full_input_list) > 1 and full_input_list[1] == '-w':
-                #     pass
-                # else:
+                
                 elif input_query == '-w':                
                     input_file_path = full_input_list[2]
                     utils.write_to_history(input_file_path, history)
                 elif input_query == '-a':
                     input_file_path = full_input_list[2]
                     utils.write_to_history(input_file_path, fresh_history)
-                    fresh_history.clear()  # Clear the fresh history after appending to the file
+                    fresh_history.clear() 
                 else:
                     if input_query and input_query.isdigit():                                                        
                         limit = int(input_query)
@@ -95,22 +83,9 @@ def main():
                         sys.stdout.write(f"{i} {command}\n")
                      
               
-                # with open(path_history_file, 'r') as f:
-                #     #sys.stdout.write("START")
-                #     if len(full_input_list) > 1 and full_input_list[1].isdigit():
-                #         limit = int(full_input_list[1])
-                #         lines = deque(enumerate(f, 1), maxlen=limit)
-                #     else:
-                #         lines = (enumerate(f, 1))
-                        
-                #     for i, line in lines:
-                #         sys.stdout.write(f"{i} {line}")                    
-                #         #sys.stdout.write("STOP")
-                # else:
-                #     utils.do_cd(str(Path.home()))
+               
         elif executable_command:
-            command_result = subprocess.run(full_input_list)
-            # sys.stdout.write(command_result.stdout)
+            command_result = subprocess.run(full_input_list)            
         else:
             sys.stdout.write(command)
             sys.stdout.write(": command not found\n")
