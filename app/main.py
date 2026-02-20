@@ -12,6 +12,7 @@ def main():
     # TODO: Uncomment the code below to pass the first stage    
     # executable_paths = utils.traverse_path(os.environ.get('PATH'))    
     history = [] 
+    fresh_history = []
     while(True):
         # sys.stdout.write("$ ")
         full_input = input("$ ")
@@ -19,7 +20,8 @@ def main():
          
         # if input == "^[[A":
         #     sys.stdout.write(history[-1] + '\n')
-        history.append(full_input)         
+        history.append(full_input)   
+        fresh_history.append(full_input)      
         
         path_history_file = os.environ.get('HISTFILE')
         
@@ -73,9 +75,13 @@ def main():
                 # elif len(full_input_list) > 1 and full_input_list[1] == '-w':
                 #     pass
                 # else:
-                elif input_query == '-w' or input_query == '-a':
+                elif input_query == '-w':                
                     input_file_path = full_input_list[2]
                     utils.write_to_history(input_file_path, history)
+                elif input_query == '-a':
+                    input_file_path = full_input_list[2]
+                    utils.write_to_history(input_file_path, fresh_history)
+                    fresh_history.clear()  # Clear the fresh history after appending to the file
                 else:
                     if input_query and input_query.isdigit():                                                        
                         limit = int(input_query)
