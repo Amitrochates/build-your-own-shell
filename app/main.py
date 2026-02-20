@@ -13,11 +13,12 @@ def main():
     # executable_paths = utils.traverse_path(os.environ.get('PATH'))    
     history = [] 
     fresh_history = []
+    utils.load_from_history(history)
     while(True):
         # sys.stdout.write("$ ")
         full_input = input("$ ")
         
-        utils.load_from_history(history)
+        
         # if input == "^[[A":
         #     sys.stdout.write(history[-1] + '\n')
         history.append(full_input)   

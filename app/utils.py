@@ -27,11 +27,14 @@ def write_to_history(path_to_history, history):
             f.write(command + '\n')
 
 def load_from_history(history):
-    path_history_file = os.environ.get('HISTFILE')
+    path_history_file = os.environ.get(
+    "HISTFILE",
+    os.path.expanduser("~/.bash_history")
+    )
+    # print("Loading from", path_history_file)
     if os.path.isfile(path_history_file):
         with open(path_history_file, 'r') as f:
             for line in f:
                 stripped = line.strip()
                 if stripped:   # Only true if not empty after stripping
                     history.append(stripped)
-                    
