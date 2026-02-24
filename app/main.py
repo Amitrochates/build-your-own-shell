@@ -85,7 +85,9 @@ def main():
               
                
         elif executable_command:
-            command_result = subprocess.run(full_input_list)            
+            command_result = subprocess.run(full_input_list, capture_output=True, text=True) 
+            # print(command_result)   
+            sys.stdout.write(command_result.stdout)        
         else:
             sys.stdout.write(command)
             sys.stdout.write(": command not found\n")
