@@ -13,6 +13,12 @@ def execute_command(input, history, fresh_history) -> CommandOutput:
         input_query = None          
         pass
         input_list = input.split()        
+        if len(input_list) == 0:
+            return CommandOutput(
+                returncode=0,
+                stdout="",
+                stderr=""
+            )
         command = input_list[0]
         
         if len(input_list) > 1: 
@@ -48,7 +54,11 @@ def execute_command(input, history, fresh_history) -> CommandOutput:
                         )
             elif(command == 'exit'):
                 utils.save_to_history(fresh_history)
-                return 
+                return CommandOutput(
+                    returncode=0,
+                    stdout="",
+                    stderr=""
+                )
             elif (command.split()[0] == 'echo'):                
                 output = " ".join(str(word) for word in input.split()[1:])
                 command_output =  output + '\n'
@@ -92,9 +102,10 @@ def execute_command(input, history, fresh_history) -> CommandOutput:
                     else:
                         subset = history                    
                     start_index = len(history) - len(subset) + 1
+                    command_output = ""
                     for i, command in enumerate(subset, start_index):   
-                        command_output = f"{i} {command}\n"
-                        return CommandOutput(
+                        command_output = command_output + f"{i} {command}\n"
+                    return CommandOutput(
                             returncode=0,
                             stdout=command_output,
                             stderr=""
