@@ -1,9 +1,16 @@
 from . import utils
 import subprocess
-def execute_command(input):
+import os
+from dataclasses import dataclass
+
+@dataclass
+class CommandOutput:
+    returncode: int
+    stdout: str
+    stderr: str    
+def execute_command(input, history, fresh_history) -> CommandOutput:
         supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]           
-        input_query = None  
-        command_output = None
+        input_query = None          
         pass
         input_list = input.split()        
         command = input_list[0]
@@ -18,22 +25,45 @@ def execute_command(input):
             if (command == 'type' and input_query):                
                 if input_query in supported_commands:
                     command_output = input_query + ' is a shell builtin' + '\n'
+                    return CommandOutput(
+                        returncode=0,
+                        stdout=command_output,
+                        stderr=""
+                    )
                 else:
                     match = utils.check_executable(input_query)
                     if match:                     
                         command_output = input_query + ' is ' + match + '\n' 
+                        return CommandOutput(
+                        returncode=0,
+                        stdout=command_output,
+                        stderr=""
+                        )
                     else:                    
-                        command_output = input_query
-                        command_output = ": not found\n"              
+                        command_output = input_query + ": not found\n"               
+                        return CommandOutput(
+                        returncode=0,
+                        stdout=command_output,
+                        stderr=""
+                        )
             elif(command == 'exit'):
                 utils.save_to_history(fresh_history)
                 return 
-            elif (command.split()[0] == 'echo'):
-                # output = " ".join(str(command.split()[1:]))
+            elif (command.split()[0] == 'echo'):                
                 output = " ".join(str(word) for word in input.split()[1:])
-                command_output =  output + '\n'  
+                command_output =  output + '\n'
+                return CommandOutput(
+                returncode=0,
+                stdout=command_output,
+                stderr=""
+                )  
             elif (command == 'pwd'):
                 command_output = os.getcwd() + '\n' 
+                return CommandOutput(
+                returncode=0,
+                stdout=command_output,
+                stderr=""
+                )
             elif (command == 'cd'):
                 if len(input_list) > 1:
                     utils.do_cd(input_list[1])
@@ -64,12 +94,26 @@ def execute_command(input):
                     start_index = len(history) - len(subset) + 1
                     for i, command in enumerate(subset, start_index):   
                         command_output = f"{i} {command}\n"
+                        return CommandOutput(
+                            returncode=0,
+                            stdout=command_output,
+                            stderr=""
+                        )
                      
               
                
         elif executable_command:
             command_result = subprocess.run(input_list, capture_output=True, text=True) 
             # print(command_result)   
-            command_output = command_result.stdout        
+            return CommandOutput(
+                returncode=command_result.returncode,
+                stdout=command_result.stdout,
+                stderr=command_result.stderr
+            )
         else:
-            command_output = command + ": command not found\n"            
+            # command_output = command + ": command not found\n"            
+            return CommandOutput(
+                returncode=127, 
+                stdout="",
+                stderr=f"{command}: command not found\n"
+            )
