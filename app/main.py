@@ -24,7 +24,10 @@ def main():
         history.append(full_input)   
         fresh_history.append(full_input)                    
         if full_input.find('>') != -1 or full_input.find('1>') != -1:
-            parts = full_input.split('>')
+            if full_input.find('1>') != -1:
+                parts = full_input.split('1>')
+            else:
+                parts = full_input.split('>')
             execution_input = parts[0].strip()
             output_file = parts[1].strip()
             with open(output_file, 'w') as f:
