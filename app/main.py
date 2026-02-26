@@ -30,7 +30,7 @@ def main():
         for i, token in enumerate(full_input_tokens):
             if token in ('>', '>>', '1>', '1>>', '2>', '2>>'):
                 idx = i
-                print(f"Redirection operator '{token}' found at index {idx}")
+                # print(f"Redirection operator '{token}' found at index {idx}")
                 break
         if idx is not None: 
             execution_input = full_input_tokens[:idx]
