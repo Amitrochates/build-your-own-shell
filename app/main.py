@@ -31,8 +31,10 @@ def main():
             output_file = full_input_tokens[idx + 1]
             with open(output_file, 'w') as f:
                 result = call_executor(execution_input, history, fresh_history)
-                if result:
+                if result.stdout:
                     f.write(result.stdout)         
+                elif result.stderr: 
+                    print(result.stderr, end="")
         else:
             response = call_executor(full_input_tokens, history, fresh_history)
             if response:
