@@ -8,11 +8,10 @@ class CommandOutput:
     returncode: int
     stdout: str
     stderr: str    
-def execute_command(input, history, fresh_history) -> CommandOutput:
+def execute_command(input_list, history, fresh_history) -> CommandOutput:
         supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]           
         input_query = None          
-        pass
-        input_list = input.split()        
+        pass        
         if len(input_list) == 0:
             return CommandOutput(
                 returncode=0,
@@ -60,7 +59,7 @@ def execute_command(input, history, fresh_history) -> CommandOutput:
                     stderr=""
                 )
             elif (command.split()[0] == 'echo'):                
-                output = " ".join(str(word) for word in input.split()[1:])
+                output = " ".join(str(word) for word in input_list[1:])
                 command_output =  output + '\n'
                 return CommandOutput(
                 returncode=0,

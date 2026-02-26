@@ -1,4 +1,5 @@
 from collections import deque
+import shlex
 import sys
 import os
 import subprocess
@@ -22,20 +23,18 @@ def main():
     while(True):        
         full_input = input("$ ")        
         history.append(full_input)   
-        fresh_history.append(full_input)                    
-        if full_input.find('>') != -1 or full_input.find('1>') != -1:
-            if full_input.find('1>') != -1:
-                parts = full_input.split('1>')
-            else:
-                parts = full_input.split('>')
-            execution_input = parts[0].strip()
-            output_file = parts[1].strip()
+        fresh_history.append(full_input) 
+        full_input_tokens = shlex.split(full_input)                   
+        if '>' in full_input_tokens or '1>' in full_input_tokens:
+            idx = full_input_tokens.index('1>') if '1>' in full_input_tokens else full_input_tokens.index('>')            
+            execution_input = full_input_tokens[:idx]
+            output_file = full_input_tokens[idx + 1]
             with open(output_file, 'w') as f:
                 result = call_executor(execution_input, history, fresh_history)
                 if result:
                     f.write(result.stdout)         
         else:
-            response = call_executor(full_input, history, fresh_history)
+            response = call_executor(full_input_tokens, history, fresh_history)
             if response:
                 print(response.stdout, end="")
                 if response.stderr:
