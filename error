@@ -1,0 +1,2 @@
+cat: /home: Is a directory
+cat: homeada: No such file or directory (os error 2)
