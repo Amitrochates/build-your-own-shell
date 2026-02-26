@@ -112,9 +112,8 @@ def execute_command(input_list, history, fresh_history) -> CommandOutput:
                      
               
                
-        elif executable_command:
-            command_result = subprocess.run(input_list, capture_output=True, text=True) 
-            # print(command_result)   
+        elif executable_command:            
+            command_result = subprocess.run(input_list, capture_output=True, text=True)             
             return CommandOutput(
                 returncode=command_result.returncode,
                 stdout=command_result.stdout,
