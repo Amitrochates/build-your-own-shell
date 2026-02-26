@@ -1,3 +1,5 @@
+import sys
+
 from . import utils
 import subprocess
 import os
@@ -52,12 +54,9 @@ def execute_command(input_list, history, fresh_history) -> CommandOutput:
                         stderr=""
                         )
             elif(command == 'exit'):
+                # we should handle exit codes here
                 utils.save_to_history(fresh_history)
-                return CommandOutput(
-                    returncode=0,
-                    stdout="",
-                    stderr=""
-                )
+                sys.exit(0)               
             elif (command.split()[0] == 'echo'):                
                 output = " ".join(str(word) for word in input_list[1:])
                 command_output =  output + '\n'
