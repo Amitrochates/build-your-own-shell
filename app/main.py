@@ -25,22 +25,39 @@ def main():
         history.append(full_input)   
         fresh_history.append(full_input) 
         full_input_tokens = shlex.split(full_input)                   
-        if '>' in full_input_tokens or '1>' in full_input_tokens or '2>' in full_input_tokens:
-            idx = full_input_tokens.index('1>') if '1>' in full_input_tokens else full_input_tokens.index('2>') if '2>' in full_input_tokens else full_input_tokens.index('>')            
+     
+        for i, token in enumerate(full_input_tokens):
+            if token in ('>', '>>', '1>', '1>>', '2>', '2>>'):
+                idx = i
+                break
+        if idx is not None: 
             execution_input = full_input_tokens[:idx]
             output_file = full_input_tokens[idx + 1]
-            with open(output_file, 'w') as f:
-                result = call_executor(execution_input, history, fresh_history) 
-                if '2>' in full_input_tokens:
-                    if result.stderr:
-                        f.write(result.stderr)     
-                    if result.stdout:
-                        print(result.stdout, end="")
-                else:          
-                    if result.stdout:
-                        f.write(result.stdout)         
-                    if result.stderr: 
-                        print(result.stderr, end="")
+            result = call_executor(execution_input, history, fresh_history) 
+            if '>>' in full_input_tokens or '1>>' in full_input_tokens or '2>>' in full_input_tokens:
+                with open(output_file, 'a') as f:                
+                    if '2>>' in full_input_tokens:
+                        if result.stderr:
+                            f.write(result.stderr)     
+                        if result.stdout:
+                            print(result.stdout, end="")
+                    else:          
+                        if result.stdout:
+                            f.write(result.stdout)         
+                        if result.stderr: 
+                            print(result.stderr, end="")
+            else:                           
+                with open(output_file, 'w') as f:                
+                    if '2>' in full_input_tokens:
+                        if result.stderr:
+                            f.write(result.stderr)     
+                        if result.stdout:
+                            print(result.stdout, end="")
+                    else:          
+                        if result.stdout:
+                            f.write(result.stdout)         
+                        if result.stderr: 
+                            print(result.stderr, end="")
         else:
             response = call_executor(full_input_tokens, history, fresh_history)            
             if response:
