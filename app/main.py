@@ -26,7 +26,13 @@ def custom_completer(text, state):
         path_matches = utils.get_all_executables_starting_with(text)
         # print(builtin_matches)
         # print(path_matches)
-        matches = builtin_matches + list(path_matches)
+        matches = []
+        seen = set()
+
+        for m in builtin_matches + list(path_matches):
+            if m not in seen:
+                seen.add(m)
+                matches.append(m)
         # print("Matches:", matches)
     else:
         matches = []   
