@@ -36,7 +36,10 @@ def call_executor(input_string, history, fresh_history):
     return execution_response
 
 def main():
-    readline.parse_and_bind("bind ^I rl_complete")
+    if 'libedit' in readline.__doc__:
+        readline.parse_and_bind("bind ^I rl_complete")
+    else:
+        readline.parse_and_bind("tab: complete")
     readline.set_completer(custom_completer)    
     readline.set_completer_delims(' \t\n;') # Standard delimiters
 
