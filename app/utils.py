@@ -9,7 +9,7 @@ def is_executable(program):
 
 def get_executable_path(program):
     all_paths = os.environ.get('PATH').split(':')
-    print("All paths:", all_paths)
+    # print("All paths:", all_paths)
     for path in all_paths: 
         full_path = os.path.join(path, program)
         if is_executable(full_path):
