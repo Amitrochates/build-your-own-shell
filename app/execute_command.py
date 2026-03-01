@@ -28,7 +28,7 @@ def execute_command(input_list, history, fresh_history) -> CommandOutput:
         # print(command)
         # print(input_query)
         executable_command = utils.get_executable_path(command) 
-        print("executable_command:", executable_command)
+        # print("executable_command:", executable_command)
         if command in supported_commands:
             if (command == 'type' and input_query):                
                 if input_query in supported_commands:
