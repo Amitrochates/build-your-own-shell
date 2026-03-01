@@ -1,4 +1,5 @@
 from collections import deque
+from pydoc import text
 import shlex
 import sys
 import os
@@ -21,7 +22,7 @@ def custom_completer(text, state):
 
     # If we're completing the first token → command completion
     if len(tokens) == 0 or readline.get_begidx() == 0:
-        matches = [cmd for cmd in COMMANDS if cmd.startswith(text)]
+        matches = [cmd + " " for cmd in COMMANDS if cmd.startswith(text)]   
     else:
         matches = []
 
