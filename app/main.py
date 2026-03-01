@@ -46,11 +46,11 @@ def main():
     utils.load_from_history(history)
     while(True):        
         full_input = input("$ ")    
-        print(full_input+"...")    
+        # print(full_input+"...")    
         history.append(full_input)   
         fresh_history.append(full_input) 
         full_input_tokens = shlex.split(full_input)
-        print(full_input_tokens )   
+        # print(full_input_tokens )   
         idx = None                
      
         for i, token in enumerate(full_input_tokens):
