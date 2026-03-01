@@ -9,22 +9,48 @@ from . import execute_command
 from . import utils
 from itertools import islice
 import readline
+import rlcompleter
+
+
+
+
+def custom_completer(text, state):
+    COMMANDS = ['exit', 'history', 'execute', 'echo']
+    buffer = readline.get_line_buffer()
+    tokens = buffer.split()
+
+    # If we're completing the first token → command completion
+    if len(tokens) == 0 or readline.get_begidx() == 0:
+        matches = [cmd for cmd in COMMANDS if cmd.startswith(text)]
+    else:
+        matches = []
+
+    try:
+        return matches[state]
+    except IndexError:
+        return None
+
 
 def call_executor(input_string, history, fresh_history): 
     execution_response = execute_command.execute_command(input_string, history, fresh_history)
     return execution_response
 
 def main():
-    
+    readline.parse_and_bind("bind ^I rl_complete")
+    readline.set_completer(custom_completer)    
+    readline.set_completer_delims(' \t\n;') # Standard delimiters
+
     # TODO: Uncomment the code below to pass the first stage        
     history = [] 
     fresh_history = []
     utils.load_from_history(history)
     while(True):        
-        full_input = input("$ ")        
+        full_input = input("$ ")    
+        print(full_input+"...")    
         history.append(full_input)   
         fresh_history.append(full_input) 
-        full_input_tokens = shlex.split(full_input)   
+        full_input_tokens = shlex.split(full_input)
+        print(full_input_tokens )   
         idx = None                
      
         for i, token in enumerate(full_input_tokens):
