@@ -5,7 +5,6 @@ import sys
 import os
 import subprocess
 from pathlib import Path
-
 from . import execute_command
 from . import utils
 from itertools import islice
@@ -16,20 +15,30 @@ import rlcompleter
 
 
 def custom_completer(text, state):
-    COMMANDS = ['exit', 'history', 'execute', 'echo']
+    COMMANDS = ['exit', 'history', 'execute', 'echo', 'codecrafters']     
     buffer = readline.get_line_buffer()
-    tokens = buffer.split()
+    
 
-    # If we're completing the first token → command completion
+    tokens = buffer.split()    
+        
     if len(tokens) == 0 or readline.get_begidx() == 0:
-        matches = [cmd + " " for cmd in COMMANDS if cmd.startswith(text)]   
+        builtin_matches = [cmd for cmd in COMMANDS if cmd.startswith(text)]   
+        path_matches = utils.get_all_executables_starting_with(text)
+        # print(builtin_matches)
+        # print(path_matches)
+        matches = builtin_matches + list(path_matches)
+        # print("Matches:", matches)
     else:
-        matches = []
+        matches = []   
+    
+    if state < len(matches):
+        # add trailing space only if exactly one match
+        if len(matches) == 1:
+            return matches[state] + " "
+        return matches[state] 
 
-    try:
-        return matches[state]
-    except IndexError:
-        return None
+
+    return None
 
 
 def call_executor(input_string, history, fresh_history): 

@@ -4,14 +4,34 @@ path_history_file = os.environ.get(
     "HISTFILE",
     os.path.expanduser("~/.bash_history")
     )
+def is_executable(program):
+    return os.path.isfile(program) and os.access(program, os.X_OK)
 
-def check_executable(program):
+def get_executable_path(program):
     all_paths = os.environ.get('PATH').split(':')
+    print("All paths:", all_paths)
     for path in all_paths: 
         full_path = os.path.join(path, program)
-        if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
+        if is_executable(full_path):
             return full_path
     return None
+def get_all_executables_starting_with(prefix):
+    matches = set()
+
+    for path in os.environ.get("PATH", "").split(":"):
+        if not os.path.isdir(path):
+            continue
+
+        try:
+            for file in os.listdir(path):
+                if file.startswith(prefix):
+                    full_path = os.path.join(path, file)
+                    if is_executable(full_path):
+                        matches.add(file)
+        except PermissionError:
+            continue
+
+    return matches
    
 def do_cd(path): 
     if path.startswith('~'):
