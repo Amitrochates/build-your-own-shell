@@ -10,7 +10,7 @@ class CommandOutput:
     returncode: int
     stdout: str
     stderr: str    
-def execute_command(input_list, history, fresh_history) -> CommandOutput:
+def execute_command(input_list, history, fresh_history, stdin_data=None) -> CommandOutput:
         # print("Executing command:", input_list)
         supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]                   
         input_query = None          
@@ -114,7 +114,7 @@ def execute_command(input_list, history, fresh_history) -> CommandOutput:
               
                
         elif executable_command:            
-            command_result = subprocess.run(input_list, capture_output=True, text=True)             
+            command_result = subprocess.run(input_list, capture_output=True, text=True, input=stdin_data)             
             return CommandOutput(
                 returncode=command_result.returncode,
                 stdout=command_result.stdout,

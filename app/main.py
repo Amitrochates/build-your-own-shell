@@ -47,8 +47,10 @@ def custom_completer(text, state):
     return None
 
 
-def call_executor(input_string, history, fresh_history): 
-    execution_response = execute_command.execute_command(input_string, history, fresh_history)
+def call_executor(input_string, history, fresh_history, stidin_data=None): 
+    # print("Input to executor:", input_string)
+    execution_response = execute_command.execute_command(input_string, history, fresh_history, stdin_data=stidin_data)
+    # print("Execution response:", execution_response)
     return execution_response
 
 def main():
@@ -113,17 +115,19 @@ def main():
             second_command = full_input_tokens[pipe_index + 1:]
 
             first_result = call_executor(first_command, history, fresh_history) 
+            # print("First command result:", first_result)
             if first_result.stderr:
                 print(first_result.stderr, end="")
                 continue
 
-            second_result = call_executor(second_command, history, fresh_history) 
+            second_result = call_executor(second_command, history, fresh_history, stidin_data=first_result.stdout) 
+            # print("Second command result:", second_result)
             if second_result.stderr:
                 print(second_result.stderr, end="")
                 continue
 
-            if first_result.stdout:
-                print(first_result.stdout, end="")
+            # if first_result.stdout:
+            #     print(first_result.stdout, end="")
             if second_result.stdout:
                 print(second_result.stdout, end="")
         else:
