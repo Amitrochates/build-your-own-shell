@@ -1,5 +1,1 @@
-cat: /home: Is a directory
-cat: homeada: No such file or directory (os error 2)
-    cat: /home: Is a directory
-cat: /home: Is a directory
-cat: /home: Is a directory
+hello

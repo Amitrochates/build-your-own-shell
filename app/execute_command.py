@@ -11,7 +11,8 @@ class CommandOutput:
     stdout: str
     stderr: str    
 def execute_command(input_list, history, fresh_history) -> CommandOutput:
-        supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]           
+        # print("Executing command:", input_list)
+        supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]                   
         input_query = None          
         pass        
         if len(input_list) == 0:

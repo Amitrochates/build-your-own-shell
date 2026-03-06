@@ -56,6 +56,7 @@ def main():
         readline.parse_and_bind("bind ^I rl_complete")
     else:
         readline.parse_and_bind("tab: complete")
+
     readline.set_completer(custom_completer)    
     readline.set_completer_delims(' \t\n;') # Standard delimiters
 
@@ -64,17 +65,19 @@ def main():
     fresh_history = []
     utils.load_from_history(history)
     while(True):        
-        full_input = input("$ ")    
-        # print(full_input+"...")    
+        full_input = input("$ ")            
         history.append(full_input)   
         fresh_history.append(full_input) 
         full_input_tokens = shlex.split(full_input)
+
         # print(full_input_tokens )   
         idx = None                
-     
+        pipe_index = None
         for i, token in enumerate(full_input_tokens):
             if token in ('>', '>>', '1>', '1>>', '2>', '2>>'):
-                idx = i
+                idx = i  
+            elif token in ('|', '&&', '||'):
+                pipe_index = i
                 # print(f"Redirection operator '{token}' found at index {idx}")
                 break
         if idx is not None: 
@@ -105,6 +108,24 @@ def main():
                             f.write(result.stdout)         
                         if result.stderr: 
                             print(result.stderr, end="")
+        elif pipe_index is not None:
+            first_command = full_input_tokens[:pipe_index]
+            second_command = full_input_tokens[pipe_index + 1:]
+
+            first_result = call_executor(first_command, history, fresh_history) 
+            if first_result.stderr:
+                print(first_result.stderr, end="")
+                continue
+
+            second_result = call_executor(second_command, history, fresh_history) 
+            if second_result.stderr:
+                print(second_result.stderr, end="")
+                continue
+
+            if first_result.stdout:
+                print(first_result.stdout, end="")
+            if second_result.stdout:
+                print(second_result.stdout, end="")
         else:
             response = call_executor(full_input_tokens, history, fresh_history)            
             if response:
