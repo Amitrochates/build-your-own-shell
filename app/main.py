@@ -47,9 +47,9 @@ def custom_completer(text, state):
     return None
 
 
-def call_executor(input_string, history, fresh_history, stidin_data=None): 
+def call_executor(input_string, history, fresh_history): 
     # print("Input to executor:", input_string)
-    execution_response = execute_command.execute_command(input_string, history, fresh_history, stdin_data=stidin_data)
+    execution_response = execute_command.execute_command(input_string, history, fresh_history)
     # print("Execution response:", execution_response)
     return execution_response
 
@@ -74,12 +74,10 @@ def main():
 
         # print(full_input_tokens )   
         idx = None                
-        pipe_index = None
+        
         for i, token in enumerate(full_input_tokens):
             if token in ('>', '>>', '1>', '1>>', '2>', '2>>'):
-                idx = i  
-            elif token in ('|', '&&', '||'):
-                pipe_index = i
+                idx = i           
                 # print(f"Redirection operator '{token}' found at index {idx}")
                 break
         if idx is not None: 
@@ -110,26 +108,7 @@ def main():
                             f.write(result.stdout)         
                         if result.stderr: 
                             print(result.stderr, end="")
-        elif pipe_index is not None:
-            first_command = full_input_tokens[:pipe_index]
-            second_command = full_input_tokens[pipe_index + 1:]
-
-            first_result = call_executor(first_command, history, fresh_history) 
-            # print("First command result:", first_result)
-            if first_result.stderr:
-                print(first_result.stderr, end="")
-                continue
-
-            second_result = call_executor(second_command, history, fresh_history, stidin_data=first_result.stdout) 
-            # print("Second command result:", second_result)
-            if second_result.stderr:
-                print(second_result.stderr, end="")
-                continue
-
-            # if first_result.stdout:
-            #     print(first_result.stdout, end="")
-            if second_result.stdout:
-                print(second_result.stdout, end="")
+       
         else:
             response = call_executor(full_input_tokens, history, fresh_history)            
             if response:

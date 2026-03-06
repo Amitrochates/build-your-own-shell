@@ -1,3 +1,4 @@
+from shlex import shlex
 import sys
 
 from . import utils
@@ -12,6 +13,12 @@ class CommandOutput:
     stderr: str    
 def execute_command(input_list, history, fresh_history, stdin_data=None) -> CommandOutput:
         # print("Executing command:", input_list)
+        pipe_index = None 
+        for i, token in enumerate(input_list):        
+            if token in ('|', '&&', '||'):
+                pipe_index = i                
+                break       
+        # print("Pipe index:", pipe_index)
         supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]                   
         input_query = None          
         pass        
@@ -112,9 +119,25 @@ def execute_command(input_list, history, fresh_history, stdin_data=None) -> Comm
                         )
                      
               
-               
-        elif executable_command:            
-            command_result = subprocess.run(input_list, capture_output=True, text=True, input=stdin_data)             
+        elif pipe_index is not None:
+            first_command = input_list[:pipe_index]
+            second_command = input_list[pipe_index + 1:]
+            # print("First command:", first_command)
+            # print("Second command:", second_command)
+            p1 = subprocess.Popen(first_command, stdout=subprocess.PIPE,text=True)
+            # print("p1:", p1)
+            p2 = subprocess.Popen(second_command, stdin=p1.stdout, stdout=subprocess.PIPE,text=True)
+            # print("p2:", p2)
+            p1.stdout.close()
+            stdout_data, stderr_data = p2.communicate()
+            return CommandOutput(
+                returncode=p2.returncode,  # Set automatically after communicate()
+                stdout=stdout_data,
+                stderr=stderr_data
+        )  
+        elif executable_command:    
+           
+            command_result = subprocess.run(input_list, capture_output=True, text=True)             
             return CommandOutput(
                 returncode=command_result.returncode,
                 stdout=command_result.stdout,
