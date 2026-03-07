@@ -12,7 +12,7 @@ class CommandOutput:
     stdout: str
     stderr: str    
 def execute_command(input_list, history, fresh_history, stdin_data=None) -> CommandOutput:
-        # print("Executing command:", input_list)
+        # print("Executing command:", input_list)        
         pipe_index = None 
         for i, token in enumerate(input_list):        
             if token in ('|', '&&', '||'):
