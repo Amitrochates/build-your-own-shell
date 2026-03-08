@@ -12,7 +12,9 @@ class CommandOutput:
     stdout: str
     stderr: str    
 def execute_command(input_list, history, fresh_history, stdin_data=None) -> CommandOutput:
-        # print("Executing command:", input_list)        
+        # print("Executing command:", input_list) 
+        # i
+        # input_list = ['tail', '--version']       
         pipe_index = None 
         for i, token in enumerate(input_list):        
             if token in ('|', '&&', '||'):
@@ -129,11 +131,17 @@ def execute_command(input_list, history, fresh_history, stdin_data=None) -> Comm
             p2 = subprocess.Popen(second_command, stdin=p1.stdout, stdout=subprocess.PIPE,text=True)
             # print("p2:", p2)
             p1.stdout.close()
-            stdout_data, stderr_data = p2.communicate()
+            output_lines = []
+
+            for line in p2.stdout:
+                print(line, end="")     # stream to terminal immediately
+                # output_lines.append(line)
+            p2.wait()
+            p1.wait()
             return CommandOutput(
                 returncode=p2.returncode,  # Set automatically after communicate()
-                stdout=stdout_data,
-                stderr=stderr_data
+                stdout="",
+                stderr=""
         )  
         elif executable_command:    
            

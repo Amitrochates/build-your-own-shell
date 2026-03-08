@@ -48,8 +48,7 @@ def custom_completer(text, state):
 
 
 def call_executor(input_string, history, fresh_history): 
-    # print("Input to executor:", input_string)
-    input_string = ['tail', '--version']
+    # print("Input to executor:", input_string)    
     execution_response = execute_command.execute_command(input_string, history, fresh_history)
     # print("Execution response:", execution_response)
     return execution_response
