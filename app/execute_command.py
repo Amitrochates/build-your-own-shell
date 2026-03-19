@@ -31,54 +31,72 @@ def execute_command(input_list, history, fresh_history, stdin_data=None) -> Comm
         if len(input_list) > 1: 
             input_query = input_list[1]
             
-        pipe_index = None 
+        # Find all pipe indices
+        pipe_indices = []
         for i, token in enumerate(input_list):        
             if token in ('|', '&&', '||'):
-                pipe_index = i                
-                break       
+                pipe_indices.append(i)
 
         # print(command)
         # print(input_query)
         executable_command = utils.get_executable_path(command) 
         # print("executable_command:", executable_command)
         
-        # Handle piped commands
-        if pipe_index is not None:
-            first_command = input_list[:pipe_index]
-            second_command = input_list[pipe_index + 1:]
-            first_cmd = first_command[0]
+        # Handle piped commands (multiple pipes)
+        if pipe_indices:
+            # Split input into multiple commands
+            commands = []
+            start = 0
+            for pipe_idx in pipe_indices:
+                commands.append(input_list[start:pipe_idx])
+                start = pipe_idx + 1
+            commands.append(input_list[start:])  # Add the last command
             
-            # Execute first command (builtin or external)
-            if first_cmd in supported_commands:
-                first_output = execute_command(first_command, history, fresh_history)
-                # Use cat to pipe builtin output
-                p1 = subprocess.Popen(['cat'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-                p1.stdin.write(first_output.stdout)
-                p1.stdin.close()
-            else:
-                p1 = subprocess.Popen(first_command, stdout=subprocess.PIPE, text=True)
+            # If last command is a builtin, execute it and ignore pipes
+            if commands[-1][0] in supported_commands:
+                return execute_command(commands[-1], history, fresh_history)
             
-            # Check if second command is a builtin
-            second_cmd = second_command[0]
-            if second_cmd in supported_commands:
-                # Execute builtin normally, ignoring piped input
-                return execute_command(second_command, history, fresh_history)
-            else:
-                # Execute as external command with piped stdin
-                p2 = subprocess.Popen(second_command, stdin=p1.stdout, stdout=subprocess.PIPE, text=True)
-                p1.stdout.close()
-                output_lines = []
+            processes = []
+            
+            for i, cmd in enumerate(commands):
+                cmd_name = cmd[0]
                 
-                for line in p2.stdout:
+                if cmd_name in supported_commands:
+                    # Execute builtin and pipe its output
+                    output = execute_command(cmd, history, fresh_history)
+                    # Create pipe from builtin output for next command
+                    p = subprocess.Popen(['cat'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                    p.stdin.write(output.stdout)
+                    p.stdin.close()
+                    processes.append(p)
+                else:
+                    # Execute external command
+                    if i == 0:
+                        # First command in pipe
+                        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True)
+                    else:
+                        # Subsequent command, pipe from previous
+                        p = subprocess.Popen(cmd, stdin=processes[-1].stdout, stdout=subprocess.PIPE, text=True)
+                        processes[-1].stdout.close()
+                    
+                    processes.append(p)
+            
+            # Print output from last command
+            if processes:
+                last_process = processes[-1]
+                for line in last_process.stdout:
                     print(line, end="")
-                p2.wait()
-                p1.wait()
-                
-                return CommandOutput(
-                    returncode=p2.returncode,
-                    stdout="",
-                    stderr=""
-                )
+                last_process.wait()
+            
+            # Wait for all processes
+            for p in processes:
+                p.wait()
+            
+            return CommandOutput(
+                returncode=processes[-1].returncode if processes else 0,
+                stdout="",
+                stderr=""
+            )
         
         if command in supported_commands:
             if (command == 'type' and input_query):                
