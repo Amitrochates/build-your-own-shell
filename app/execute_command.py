@@ -13,44 +13,32 @@ class CommandOutput:
     stderr: str    
 def execute_command(input_list, history, fresh_history, stdin_data=None) -> CommandOutput:
         # print("Executing command:", input_list) 
-        supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]
-
+        # i
+        # input_list = ['tail', '--version']       
+        
+        # print("Pipe index:", pipe_index)
+        supported_commands = ['exit', 'echo', "type", "pwd", "cd", "history"]                   
+        input_query = None          
+        pass        
         if len(input_list) == 0:
             return CommandOutput(
                 returncode=0,
                 stdout="",
                 stderr=""
             )
-
-        # Detect pipe/logic operators
+        command = input_list[0]
+        
+        if len(input_list) > 1: 
+            input_query = input_list[1]
+            
         pipe_index = None 
         for i, token in enumerate(input_list):        
             if token in ('|', '&&', '||'):
                 pipe_index = i                
                 break       
 
-        # Handle pipe: run first half (built-in or external), pipe stdout into second half
-        if pipe_index is not None:
-            first_command = input_list[:pipe_index]
-            second_command = input_list[pipe_index + 1:]
-
-            first_result = execute_command(first_command, history, fresh_history)
-
-            if second_command[0] in supported_commands:
-                # Second command is also a built-in — pass stdout as stdin_data
-                return execute_command(second_command, history, fresh_history, stdin_data=first_result.stdout)
-            else:
-                # Second command is an external process
-                p2 = subprocess.run(second_command, input=first_result.stdout, capture_output=True, text=True)
-                return CommandOutput(
-                    returncode=p2.returncode,
-                    stdout=p2.stdout,
-                    stderr=p2.stderr
-                )
-
-        command = input_list[0]
-        input_query = input_list[1] if len(input_list) > 1 else None
-
+        # print(command)
+        # print(input_query)
         executable_command = utils.get_executable_path(command) 
         # print("executable_command:", executable_command)
         if command in supported_commands:
@@ -135,9 +123,33 @@ def execute_command(input_list, history, fresh_history, stdin_data=None) -> Comm
                         )
                      
               
+        elif pipe_index is not None:
+            
+            first_command = input_list[:pipe_index]
+            second_command = input_list[pipe_index + 1:]
+            
+            # print("First command:", first_command)
+            # print("Second command:", second_command)
+            p1 = subprocess.Popen(first_command, stdout=subprocess.PIPE,text=True)
+            # print("p1:", p1)
+            p2 = subprocess.Popen(second_command, stdin=p1.stdout, stdout=subprocess.PIPE,text=True)
+            # print("p2:", p2)
+            p1.stdout.close()
+            output_lines = []
+
+            for line in p2.stdout:
+                print(line, end="")     # stream to terminal immediately
+                # output_lines.append(line)
+            p2.wait()
+            p1.wait()
+            return CommandOutput(
+                returncode=p2.returncode,  # Set automatically after communicate()
+                stdout="",
+                stderr=""
+        )  
         elif executable_command:    
            
-            command_result = subprocess.run(input_list, input=stdin_data, capture_output=True, text=True)             
+            command_result = subprocess.run(input_list, capture_output=True, text=True)             
             return CommandOutput(
                 returncode=command_result.returncode,
                 stdout=command_result.stdout,
