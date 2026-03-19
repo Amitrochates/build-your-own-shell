@@ -13,7 +13,7 @@ class CommandOutput:
     stderr: str    
 def execute_command(input_list, history, fresh_history, stdin_data=None) -> CommandOutput:
         # print("Executing command:", input_list) 
-        # i
+         # i
         # input_list = ['tail', '--version']       
         
         # print("Pipe index:", pipe_index)
@@ -41,6 +41,45 @@ def execute_command(input_list, history, fresh_history, stdin_data=None) -> Comm
         # print(input_query)
         executable_command = utils.get_executable_path(command) 
         # print("executable_command:", executable_command)
+        
+        # Handle piped commands
+        if pipe_index is not None:
+            first_command = input_list[:pipe_index]
+            second_command = input_list[pipe_index + 1:]
+            first_cmd = first_command[0]
+            
+            # Execute first command (builtin or external)
+            if first_cmd in supported_commands:
+                first_output = execute_command(first_command, history, fresh_history)
+                # Use cat to pipe builtin output
+                p1 = subprocess.Popen(['cat'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                p1.stdin.write(first_output.stdout)
+                p1.stdin.close()
+            else:
+                p1 = subprocess.Popen(first_command, stdout=subprocess.PIPE, text=True)
+            
+            # Check if second command is a builtin
+            second_cmd = second_command[0]
+            if second_cmd in supported_commands:
+                # Execute builtin normally, ignoring piped input
+                return execute_command(second_command, history, fresh_history)
+            else:
+                # Execute as external command with piped stdin
+                p2 = subprocess.Popen(second_command, stdin=p1.stdout, stdout=subprocess.PIPE, text=True)
+                p1.stdout.close()
+                output_lines = []
+                
+                for line in p2.stdout:
+                    print(line, end="")
+                p2.wait()
+                p1.wait()
+                
+                return CommandOutput(
+                    returncode=p2.returncode,
+                    stdout="",
+                    stderr=""
+                )
+        
         if command in supported_commands:
             if (command == 'type' and input_query):                
                 if input_query in supported_commands:
@@ -90,22 +129,24 @@ def execute_command(input_list, history, fresh_history, stdin_data=None) -> Comm
                     utils.do_cd(input_list[1])
             elif (command == 'history'):
                 if input_query == '-r':
-                    input_file_path = input_list[2] 
-                    if os.path.isfile(input_file_path):
-                        with open(input_file_path, 'r') as f:
-                            for line in f:
-                                stripped = line.strip()
-                                if stripped:   
-                                    history.append(stripped)
-                            
+                    if len(input_list) > 2:
+                        input_file_path = input_list[2] 
+                        if os.path.isfile(input_file_path):
+                            with open(input_file_path, 'r') as f:
+                                for line in f:
+                                    stripped = line.strip()
+                                    if stripped:   
+                                        history.append(stripped)
                 
                 elif input_query == '-w':                
-                    input_file_path = input_list[2]
-                    utils.write_to_history(input_file_path, history)
+                    if len(input_list) > 2:
+                        input_file_path = input_list[2]
+                        utils.write_to_history(input_file_path, history)
                 elif input_query == '-a':
-                    input_file_path = input_list[2]
-                    utils.write_to_history(input_file_path, fresh_history)
-                    fresh_history.clear() 
+                    if len(input_list) > 2:
+                        input_file_path = input_list[2]
+                        utils.write_to_history(input_file_path, fresh_history)
+                        fresh_history.clear() 
                 else:
                     if input_query and input_query.isdigit():                                                        
                         limit = int(input_query)
@@ -121,34 +162,8 @@ def execute_command(input_list, history, fresh_history, stdin_data=None) -> Comm
                             stdout=command_output,
                             stderr=""
                         )
-                     
-              
-        elif pipe_index is not None:
-            
-            first_command = input_list[:pipe_index]
-            second_command = input_list[pipe_index + 1:]
-            
-            # print("First command:", first_command)
-            # print("Second command:", second_command)
-            p1 = subprocess.Popen(first_command, stdout=subprocess.PIPE,text=True)
-            # print("p1:", p1)
-            p2 = subprocess.Popen(second_command, stdin=p1.stdout, stdout=subprocess.PIPE,text=True)
-            # print("p2:", p2)
-            p1.stdout.close()
-            output_lines = []
-
-            for line in p2.stdout:
-                print(line, end="")     # stream to terminal immediately
-                # output_lines.append(line)
-            p2.wait()
-            p1.wait()
-            return CommandOutput(
-                returncode=p2.returncode,  # Set automatically after communicate()
-                stdout="",
-                stderr=""
-        )  
-        elif executable_command:    
-           
+        
+        elif executable_command:
             command_result = subprocess.run(input_list, capture_output=True, text=True)             
             return CommandOutput(
                 returncode=command_result.returncode,
